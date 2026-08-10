@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(**)",
+      "Write(**)",
+      "Exec(git)",
+      "Exec(npm)",
+      "Exec(node)"
+    ],
+    "deny": [
+      "Exec(git commit)", "Exec(git push)", "Exec(git reset)",
+      "Exec(git rebase)", "Exec(git merge)", "Exec(git clean)",
+      "Exec(rm)", "Exec(sudo)",
+      "Read(**/.env*)", "Write(**/.env*)",
+      "Read(**/*.pem)", "Write(**/*.pem)",
+      "Read(**/*.key)", "Write(**/*.key)",
+      "Read(~/.ssh/**)", "Read(~/.aws/**)"
+    ]
+  }
+}

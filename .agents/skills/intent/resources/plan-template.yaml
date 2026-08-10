@@ -1,0 +1,62 @@
+doc_type: plan
+schema_version: intent/v1
+id: PLAN-XXXX
+title: ""
+status: draft
+updated_at: ""
+accepted_at: null
+complexity: standard
+intent:
+  problem: ""
+  goal: ""
+  outcome: ""
+  owner_boundary: []
+  scope: []
+  out_of_scope: []
+  constraints:
+    - category: repository
+      requirement: ""
+      source: ""
+  invariants: []
+  risks:
+    - risk: ""
+      response: "If ..., then the system shall ..."
+spec:
+  user_stories:
+    - id: US-XXXX-01
+      title: ""
+      scenarios:
+        - id: BDD-XXXX-01
+          given: ""
+          when: ""
+          then: ""
+          acceptance_criteria:
+            - id: AC-XXXX-01
+              requirement: "The system shall ..."
+              verified_by: [BT-XXXX-01]
+          edge_cases:
+            - id: EDGE-XXXX-01
+              type: error
+              requirement: "If ..., then the system shall ..."
+              verified_by: [BT-XXXX-02]
+            - id: EDGE-XXXX-02
+              type: boundary
+              requirement: "If ..., then the system shall ..."
+              verified_by: [BT-XXXX-03]
+  examples: []
+  examples_not_applicable: null
+implementation:
+  test_cases:
+    - id: BT-XXXX-01
+      covers: [AC-XXXX-01]
+      proof:
+        type: test
+        target: ""
+      status: planned
+      red_evidence: null
+      note: null
+  verification:
+    - id: VERIFY-XXXX-01
+      command: ""
+      provenance: repository
+  decisions: []

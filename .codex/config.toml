@@ -1,0 +1,25 @@
+# This works only if the project is marked as "trusted" in the root config.toml
+# IMPORTANT: no sandbox_mode / [sandbox_workspace_write] in her, else the permissions are ignored
+
+default_permissions = "project-edit"
+approval_policy     = "on-request"
+
+[permissions.project-edit.filesystem]
+":minimal"          = "read"
+glob_scan_max_depth = 3        # only relewant on Linux/WSL/Windows, ignored on macOS
+
+# restrict sensitive path outside the working directory compleatly
+"~/.ssh"            = "deny"
+"~/.aws"            = "deny"
+"~/.config/gcloud"  = "deny"
+"~/.gnupg"          = "deny"
+"~/.netrc"          = "deny"
+
+[permissions.project-edit.filesystem.":workspace_roots"]
+"."           = "write"        # workspace is readable and writeable
+"**/*.env"    = "deny"         # .env is not readable
+"**/*.pem"    = "deny"
+"**/*.key"    = "deny"
+
+[permissions.project-edit.network]
+enabled = false                # no netowrk

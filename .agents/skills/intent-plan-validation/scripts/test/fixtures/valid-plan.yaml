@@ -1,0 +1,83 @@
+doc_type: plan
+schema_version: intent/v1
+id: PLAN-0001
+title: Valid Plan
+status: draft
+updated_at: "2026-07-22T10:00:00Z"
+accepted_at: null
+complexity: standard
+intent:
+  problem: Users lack a deterministic example.
+  goal: Users can verify Plan behavior deterministically.
+  outcome: Plan behavior is deterministic.
+  owner_boundary:
+    - src/example.rb
+    - test/example_test.rb
+  scope:
+    - Validate the example behavior.
+  out_of_scope:
+    - Production deployment.
+  constraints:
+    - category: repository
+      requirement: Use Ruby standard library only.
+      source: AGENTS.md
+  invariants:
+    - The validator shall reject malformed Plans.
+  risks:
+    - risk: Generated output could become stale.
+      response: If Plan YAML changes, then the renderer shall detect stale output.
+spec:
+  user_stories:
+    - id: US-0001-01
+      title: Validate a Plan
+      scenarios:
+        - id: BDD-0001-01
+          given: A complete Plan
+          when: The validator runs
+          then: Validation succeeds
+          acceptance_criteria:
+            - id: AC-0001-01
+              requirement: The validator shall exit successfully.
+              verified_by: [BT-0001-01]
+          edge_cases:
+            - id: EDGE-0001-01
+              type: error
+              requirement: If an ID is malformed, then the validator shall fail.
+              verified_by: [BT-0001-02]
+            - id: EDGE-0001-02
+              type: boundary
+              requirement: If the minimum valid Plan is supplied, then the validator shall succeed.
+              verified_by: [BT-0001-03]
+  examples:
+    - context: Validating one Plan
+      input: plan.yaml
+      output: valid intent Plan
+  examples_not_applicable: null
+implementation:
+  test_cases:
+    - id: BT-0001-01
+      covers: [AC-0001-01]
+      proof:
+        type: test
+        target: scripts/test/intent_scripts_test.rb
+      status: planned
+      red_evidence: null
+    - id: BT-0001-02
+      covers: [EDGE-0001-01]
+      proof:
+        type: test
+        target: scripts/test/intent_scripts_test.rb
+      status: planned
+      red_evidence: null
+    - id: BT-0001-03
+      covers: [EDGE-0001-02]
+      proof:
+        type: test
+        target: scripts/test/intent_scripts_test.rb
+      status: planned
+      red_evidence: null
+  verification:
+    - id: VERIFY-0001-01
+      command: ruby scripts/test/intent_scripts_test.rb
+      provenance: repository
+  decisions: []

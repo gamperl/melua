@@ -1,0 +1,22 @@
+prefix_rule(
+    pattern = ["git", "commit"],
+    decision = "forbidden",
+    justification = "Commits are done manually, not by the agent.",
+    match = ["git commit", "git commit -m \"wip\"", "git commit --amend"],
+    not_match = ["git status", "git diff", "git log"],
+)
+
+prefix_rule(
+    pattern = ["git", "push"],
+    decision = "forbidden",
+    justification = "Push is done manually.",
+    match = ["git push", "git push origin main", "git push --force"],
+)
+
+prefix_rule(
+    pattern = ["git", ["reset", "rebase", "merge", "cherry-pick", "revert", "clean", "tag"]],
+    decision = "forbidden",
+    justification = "Git commands that modify history or the working tree remain manual.",
+    match = ["git reset --hard", "git rebase main", "git clean -fd"],
+    not_match = ["git status"],
+)
