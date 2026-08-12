@@ -4,7 +4,7 @@ description: Producer profile for OKF bundle organization, evidence, metadata, c
 
 # OKF producer profile
 
-Authoritative producer profile for creating and maintaining an [Open Knowledge Format (OKF) v0.1 Draft](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/ee67a5ca27044ebe7c38385f5b6cffc2305a9c1a/okf/SPEC.md) bundle. The upstream specification defines base conformance; this profile adds output, evidence, safety, and quality requirements without prescribing execution order.
+Authoritative producer profile for creating and maintaining an [Open Knowledge Format (OKF) v0.2](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/3fcbb9f828c2f23d109c855ee403c3a4c81f3a96/okf/SPEC.md) bundle. The upstream specification defines base conformance; this profile adds output, evidence, safety, and quality requirements without prescribing execution order.
 
 ## Purpose and location
 
@@ -54,14 +54,17 @@ title: "<page title>"
 description: "<one-sentence current summary>"
 area: "<area>"
 slug: "<path without okf/ or .md>"
-timestamp: "<ISO 8601 datetime of last meaningful change>"
+generated: { by: "<actor>", at: "<UTC ISO 8601 datetime of last meaningful change>" }
 resource: "<optional canonical URI for the underlying asset>"
 related:
   - "<concept ID>"
 tags:
   - "<lowercase-kebab-case-tag>"
-generated_at: "<UTC ISO 8601 generation time>"
 document_type: "<anchor | report | catalog>"
+sources:
+  - id: "<stable key cited by body footnotes>"
+    resource: "<external URI or scope descriptor>"
+    title: "<optional source title>"
 owned_paths:
   - "<optional repository-relative path or pattern>"
 aliases:
@@ -72,9 +75,11 @@ aliases:
 Field rules:
 
 - `type` is the required official OKF field: non-empty, descriptive, and self-explanatory, not a registered taxonomy. Consumers MUST tolerate unknown `type` values and MUST NOT reject an otherwise valid concept for an unfamiliar value.
-- `title` matches the concept's first H1; additional H1 headings are allowed only for conventional OKF body sections such as `# Citations`.
+- `title` matches the concept's first H1; additional H1 headings are allowed only for conventional OKF body sections such as `# Schema` or `# Examples`.
 - `description` is a non-empty single sentence used by indexes, search, and previews.
-- `timestamp` is the official OKF last-modified field: the UTC ISO 8601 datetime of the last meaningful content or metadata change. `generated_at` is the UTC ISO 8601 time of the current generation operation and does not replace it.
+- `generated` is the official OKF trust field that replaces the retired `timestamp`: `generated.by` names the producer in the OKF actor convention — `<okf-skill-name>/<agent-or-model-id>` for a skill-driven generation, `human:<id>` for a hand-authored change — and `generated.at` is the UTC ISO 8601 datetime of the last meaningful content or metadata change. A regeneration that changes nothing meaningful leaves `generated` untouched.
+- `sources` records external material a concept derives from. Each entry needs a `resource` that is either a resolvable URI or a scope descriptor, carries an `id` whenever the body cites it, and may add `title`, `author`, or `last_modified`. Repository evidence stays in inline citations and is never a `sources` entry.
+- This profile writes no `verified`, `status`, or `stale_after`: anchors and catalogs carry only settled current content, so the absent `status` default `stable` is correct; active uncertainty belongs in reports; and freshness is established by the analyzed repository revision, not by a date. A human may add `verified` as a bare mapping or a list; producers preserve it unchanged and never verify their own output. `Attested Computation` concepts are outside this profile.
 - `resource`, when present, is a valid URI identifying the underlying asset; omit it when no such asset exists.
 - `area` matches the top-level directory under `okf/`, except root catalogs use `meta`.
 - The official concept identity is the bundle-relative path without `.md`; `slug` mirrors that ID exactly.
@@ -103,7 +108,7 @@ The current repository is the primary source of truth. Generated OKF documents a
 - Inspect tracked source, tests, schemas, manifests, lockfiles, build and deployment definitions, infrastructure, configuration, and repository documentation as relevant.
 - Exclude `.git/`, dependency vendors, caches, generated build output, and `okf/` from implementation evidence. A checked-in generated artifact is evidence only when operationally relevant.
 - Cite every material repository-backed claim inline with repository-relative references in `path/from/repository:line-range` form; these are evidence references, not Markdown links.
-- When claims rely on external material, add a final `# Citations` section of numbered standard Markdown links, one source per entry: `[1] [Source title](source-uri)`.
+- When claims rely on external material, record each source as a `sources` entry and attribute the claim with a Markdown footnote whose label is that entry's `id`; the label, not the footnote prose, is the join key into `sources`.
 - Distinguish direct declarations from supported interpretation. Repeated independent evidence may establish a pattern; an isolated example does not.
 - Never infer business intent, architecture, ownership, severity, or rationale from names or authors alone.
 - Write `Not detected` or `Unknown from repository evidence` in a current report rather than guessing.
@@ -212,7 +217,7 @@ Rules:
 
 ## Indexes and logs
 
-`index.md` is reserved at every hierarchy level and is never a concept. Directory indexes and the root `okf/index.md` have no frontmatter and no concept metadata. Index bodies group entries under headings, using standard Markdown links and the linked concepts' frontmatter descriptions.
+`index.md` is reserved at every hierarchy level and is never a concept. The root `okf/index.md` carries exactly one frontmatter key, `okf_version: "0.2"`, which is the only frontmatter OKF permits in an index; every other index and any existing `log.md` has none. No reserved file carries concept metadata. Index bodies group entries under headings, using standard Markdown links and the linked concepts' frontmatter descriptions.
 
 The root index remains concise and concept-first with:
 
@@ -242,7 +247,7 @@ OKF documentation is maintained with the implementation, not as a one-time snaps
 - When a change alters behavior, a durable contract, architecture, an active decision, or rationale mapped to an existing anchor, update that anchor in the same change.
 - When a change introduces a significant capability, public surface, integration, process, or cross-cutting concern, extend the closest canonical page or create an evidence-backed page.
 - When repository evidence contradicts an anchor, update the current-state documentation when in scope; otherwise report the active contradiction.
-- Update `timestamp` on meaningful change and `generated_at` per generation operation.
+- Update `generated.by` and `generated.at` on meaningful change, and leave them unchanged when a regeneration produces no meaningful change.
 - Apply index and catalog regeneration triggers in the same change; do not defer structural consistency work.
 - Non-trivial documentation-only correction is a valid standalone change.
 
@@ -250,13 +255,13 @@ OKF documentation is maintained with the implementation, not as a one-time snaps
 
 The bundle meets this profile only when validation has checked and reported the current state of all of the following:
 
-1. Every concept is UTF-8 Markdown with parseable metadata satisfying this profile — descriptive `type`, title/H1, description, area, path-mirrored slug, timestamp, tags, generation time, and an anchor/report/catalog `document_type` — and reserved files obey their separate rules.
+1. Every concept is UTF-8 Markdown with parseable metadata satisfying this profile — descriptive `type`, title/H1, description, area, path-mirrored slug, `generated` actor and change time, tags, and an anchor/report/catalog `document_type` — and reserved files obey their separate rules.
 2. Capability pages are canonical, capability-oriented, and have complete, non-overlapping evidence-backed `owned_paths` where ownership exists.
-3. Every material claim and diagram element has current repository evidence, inline repository citations are valid, and external evidence uses the numbered `# Citations` convention.
+3. Every material claim and diagram element has current repository evidence, inline repository citations are valid, and external evidence appears as `sources` entries whose cited entries resolve from body footnote labels.
 4. Internal bundle-root and relative links, concept-ID references, heading anchors, dependency backlinks, and bidirectional relationships resolve and are deduplicated.
 5. The concept graph contains the current anchor inventory and evidenced relationships without duplicate nodes or edges.
 6. The ubiquitous-language and tags catalogs are current and internally consistent; the tags catalog contains no reports or reserved files.
-7. The root index has no frontmatter, preserves the required body organization and description-based entries, and covers every anchor, catalog, and current report required by this profile.
+7. The root index declares only `okf_version`, preserves the required body organization and description-based entries, and covers every anchor, catalog, and current report required by this profile.
 8. No concept is orphaned from profile index or catalog navigation.
 9. Anchors and catalogs contain no history, speculation, unresolved uncertainty, or future plans; reports contain no resolved or prior-run history; this profile generated no `log.md`.
 10. Required profile content is substantive, and bundle claims contradict neither each other nor current repository evidence.

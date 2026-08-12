@@ -24,6 +24,15 @@ function unquote(value) {
   return trimmed;
 }
 
+function parseFlowMapping(raw) {
+  const mapping = {};
+  for (const pair of raw.trim().slice(1, -1).split(',')) {
+    const entry = pair.match(/^\s*([a-zA-Z_][\w-]*)\s*:\s*(.*)$/);
+    if (entry) mapping[entry[1]] = unquote(entry[2]);
+  }
+  return mapping;
+}
+
 function parseFrontmatter(source) {
   const match = source.match(/^---\n([\s\S]*?)\n---(?:\n|$)/);
   if (!match) return null;
@@ -32,8 +41,16 @@ function parseFrontmatter(source) {
   for (const line of match[1].split('\n')) {
     const item = line.match(/^  -\s+(.*)$/);
     if (item && listKey) {
-      data[listKey].push(unquote(item[1]));
+      if (Array.isArray(data[listKey])) data[listKey].push(unquote(item[1]));
       continue;
+    }
+    const nested = line.match(/^ {2}([a-zA-Z_][\w-]*):\s*(.*)$/);
+    if (nested && listKey) {
+      if (Array.isArray(data[listKey]) && data[listKey].length === 0) data[listKey] = {};
+      if (!Array.isArray(data[listKey])) {
+        data[listKey][nested[1]] = unquote(nested[2]);
+        continue;
+      }
     }
     const field = line.match(/^([a-zA-Z_][\w-]*):(?:\s*(.*))?$/);
     if (!field) continue;
@@ -42,7 +59,10 @@ function parseFrontmatter(source) {
       data[key] = [];
       listKey = key;
     } else {
-      data[key] = raw === '[]' ? [] : unquote(raw);
+      const trimmed = raw.trim();
+      if (trimmed === '[]') data[key] = [];
+      else if (trimmed.startsWith('{') && trimmed.endsWith('}')) data[key] = parseFlowMapping(trimmed);
+      else data[key] = unquote(raw);
       listKey = undefined;
     }
   }
@@ -79,10 +99,19 @@ for (const file of await markdownFiles(okfRoot)) {
   concepts.push({ file, relative, slug: relative.slice(0, -3), source, ...parsed });
 }
 
-const required = ['type', 'title', 'description', 'area', 'slug', 'timestamp', 'tags', 'generated_at', 'document_type'];
+const required = ['type', 'title', 'description', 'area', 'slug', 'generated', 'tags', 'document_type'];
 const roles = new Set(['anchor', 'catalog', 'report']);
+const actor = /^(?:human|process):\S+$|^[^\s/]+\/[^\s/]+$/;
 for (const concept of concepts) {
   for (const key of required) if (!(key in concept.data)) add('error', 'META-REQUIRED', concept.relative, `Missing required field ${key}.`);
+  const generated = concept.data.generated;
+  if ('generated' in concept.data) {
+    if (typeof generated !== 'object' || Array.isArray(generated)) add('error', 'META-GENERATED', concept.relative, 'Field generated must be a mapping with by and at.');
+    else {
+      if (!actor.test(generated.by || '')) add('error', 'META-GENERATED-BY', concept.relative, `generated.by ${generated.by || '(missing)'} does not follow the actor convention.`);
+      if (Number.isNaN(Date.parse(generated.at || ''))) add('error', 'META-GENERATED-AT', concept.relative, `generated.at ${generated.at || '(missing)'} is not an ISO 8601 datetime.`);
+    }
+  }
   if (concept.data.slug !== concept.slug) add('error', 'META-SLUG', concept.relative, `Slug ${concept.data.slug || '(missing)'} does not mirror ${concept.slug}.`);
   if (!roles.has(concept.data.document_type)) add('error', 'META-ROLE', concept.relative, `Invalid document_type ${concept.data.document_type || '(missing)'}.`);
   const expectedArea = concept.slug.includes('/') ? concept.slug.split('/')[0] : 'meta';
@@ -99,7 +128,14 @@ for (const concept of concepts) {
 }
 
 for (const file of reserved) {
-  if (file.relative === 'index.md' && file.source.startsWith('---\n')) add('error', 'INDEX-FRONTMATTER', file.relative, 'Root index must not have frontmatter.');
+  const parsed = file.source.startsWith('---\n') ? parseFrontmatter(file.source) : null;
+  if (file.relative !== 'index.md') {
+    if (parsed) add('error', 'INDEX-FRONTMATTER', file.relative, 'Only the bundle-root index may carry frontmatter.');
+    continue;
+  }
+  const keys = parsed ? Object.keys(parsed.data) : [];
+  if (!parsed || !parsed.data.okf_version) add('error', 'INDEX-VERSION', file.relative, 'Root index must declare okf_version in frontmatter.');
+  else if (keys.length > 1) add('error', 'INDEX-FRONTMATTER', file.relative, `Root index frontmatter must declare only okf_version; found ${keys.join(', ')}.`);
 }
 
 const bySlug = new Map(concepts.map(concept => [concept.slug, concept]));

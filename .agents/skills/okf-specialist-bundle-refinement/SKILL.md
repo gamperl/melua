@@ -31,7 +31,7 @@ The scripts are dependency-free, read-only helpers. Do not replace repository ev
 ## Normalize
 
 1. Metadata and placement: enforce the profile metadata contract on every concept, preserving unknown frontmatter keys.
-2. Titles: normalize each concept's first H1 to its metadata title and a consistent style, preserving additional H1 headings only for conventional OKF body sections such as the final `# Citations` section.
+2. Titles: normalize each concept's first H1 to its metadata title and a consistent style, preserving additional H1 headings only for conventional OKF body sections such as `# Schema` or `# Examples`.
 3. Areas: normalize area selection to the profile taxonomy.
 4. Content: remove material excluded by the profile content contract.
 5. Capability pages: reconcile boundaries and `owned_paths` under the profile canonicalization contract.
@@ -48,6 +48,6 @@ The scripts are dependency-free, read-only helpers. Do not replace repository ev
 
 ## Index
 
-Create or replace the frontmatter-free root `okf/index.md` with the content and coverage the profile requires, listing every `document_type: anchor` concept exactly once under its area and sourcing all entries from concept descriptions. Apply the profile regeneration triggers.
+Create or replace the root `okf/index.md`, whose only frontmatter key is the profile's `okf_version`, with the content and coverage the profile requires, listing every `document_type: anchor` concept exactly once under its area and sourcing all entries from concept descriptions. Apply the profile regeneration triggers.
 
 After editing, rerun both bundled scripts and recheck bundle-root and relative links, metadata, reserved-file treatment, catalog entries, and index coverage. Do not finish while the rendered tag body or concept inventory disagrees with the derived catalogs or root index.
