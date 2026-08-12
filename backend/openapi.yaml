@@ -1,0 +1,83 @@
+openapi: 3.1.0
+info:
+  title: melua API
+  version: 0.0.0
+  description: |
+    Hand-maintained API documentation. An endpoint change is incomplete until this
+    document is updated in the same change. Render it with `yarn docs:api`.
+
+    An unmatched `/api` path, and any request the web bundle cannot answer, returns the
+    `ApiErrorResponse` shape defined below. Every other unmatched GET receives the web
+    application shell, because one origin serves both the app and the API.
+servers:
+  - url: /
+    description: Same-origin Cloud Run service that also serves the web bundle
+paths:
+  /health:
+    get:
+      summary: Liveness probe
+      description: Responds 200 once the process is listening, independently of dependencies.
+      responses:
+        '200':
+          description: The process is alive.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /ready:
+    get:
+      summary: Readiness probe
+      description: |
+        Reports ready only when configuration validated, MongoDB is connected, and the
+        object storage binding is usable.
+      responses:
+        '200':
+          description: Every dependency is usable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadyResponse'
+        '503':
+          description: At least one dependency is unusable; the failing one is identified.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadyResponse'
+components:
+  schemas:
+    ApiErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum: [not_found]
+            message:
+              type: string
+              description: Describes the failure only; never echoes a request or configuration value.
+    HealthResponse:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+    ReadyResponse:
+      type: object
+      required: [status, checks]
+      properties:
+        status:
+          type: string
+          enum: [ready, unready]
+        checks:
+          type: object
+          required: [mongo, storage]
+          properties:
+            mongo:
+              type: boolean
+            storage:
+              type: boolean

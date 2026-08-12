@@ -1,0 +1,39 @@
+{
+  "name": "@melua/monorepo",
+  "private": true,
+  "packageManager": "yarn@4.2.2",
+  "workspaces": [
+    "application",
+    "backend",
+    "shared"
+  ],
+  "scripts": {
+    "dev:app": "BROWSER=none PORT=3000 yarn workspace @melua/application dev",
+    "dev:backend": "PORT=3002 yarn workspace @melua/backend dev",
+    "build": "yarn build:shared && yarn build:backend && yarn build:app && yarn build:bundle",
+    "build:shared": "yarn workspace @melua/shared build",
+    "build:backend": "yarn workspace @melua/backend build",
+    "build:app": "yarn workspace @melua/application build",
+    "build:bundle": "rm -rf backend/public && cp -R application/dist backend/public",
+    "format": "yarn format:target --write",
+    "format:check": "yarn format:target --check",
+    "format:target": "prettier \"{application,backend,shared}/**/*.{ts,tsx,json,yaml}\" \"infra/**/*.yml\" \"*.{js,json}\"",
+    "lint": "yarn workspaces foreach --all --exclude @melua/monorepo run lint",
+    "typecheck": "yarn workspaces foreach --all --exclude @melua/monorepo run typecheck",
+    "test:backend": "yarn workspace @melua/backend test",
+    "test:app": "yarn workspace @melua/application test",
+    "test": "yarn test:backend && yarn test:app",
+    "docs:api": "mkdir -p docs && yarn dlx -p @redocly/cli redocly build-docs backend/openapi.yaml -o docs/api.html"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.59.1",
+    "eslint": "^10.2.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.5",
+    "globals": "^17.4.0",
+    "prettier": "^3.8.1",
+    "typescript": "^6.0.2",
+    "typescript-eslint": "^8.58.0"
+  }
+}

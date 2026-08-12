@@ -1,0 +1,20 @@
+{
+  "app": {
+    "name": "melua",
+    "description": "Rezepte sammeln, schreiben und kochen."
+  },
+  "layout": {
+    "skipToContent": "Zum Inhalt springen",
+    "primaryNavigation": "Hauptnavigation",
+    "offline": "Keine Verbindung. Angezeigte Inhalte stammen aus dem Zwischenspeicher.",
+    "emptyState": "Hier gibt es noch keine Daten."
+  },
+  "routes": {
+    "login": { "label": "Anmelden" },
+    "myRecipes": { "label": "Meine Rezepte" },
+    "discover": { "label": "Entdecken" },
+    "recipe": { "label": "Rezept" },
+    "newRecipe": { "label": "Neues Rezept" },
+    "cook": { "label": "Kochmodus" }
+  }
+}

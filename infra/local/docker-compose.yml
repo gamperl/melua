@@ -1,0 +1,15 @@
+# Local MongoDB for development only. Tests do not use this file — they start an
+# ephemeral mongodb-memory-server instance, so `yarn test` needs no Docker.
+# Deployment configuration under infra/ belongs to PLAN-0010.
+services:
+  mongo:
+    image: mongo:8.0
+    container_name: melua-mongo
+    restart: unless-stopped
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo-data:/data/db
+
+volumes:
+  mongo-data:
